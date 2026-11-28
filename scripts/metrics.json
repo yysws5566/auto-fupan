@@ -1,0 +1,62 @@
+{
+  "_说明": "指标库 + 判定阈值。改这里就改诊断口径，不用动代码。derived=派生指标怎么算、哪个方向算坏；factors=恶化后往下拆哪几个因子；thresholds=报警线。",
+  "version": "0.1.0",
+  "thresholds": {
+    "yoy_bad": 0.3,
+    "mom_bad": 0.3,
+    "concentration_share": 0.5,
+    "contribution_alert": 0.3,
+    "min_object_value_share": 0.005,
+    "_说明": {
+      "yoy_bad": "同比/环比变化超过 30% 算恶化（成本类看涨、收益类看跌）",
+      "mom_bad": "最近一期环比变化超过 30% 单独报一条",
+      "concentration_share": "单个对象占整体超过 50% 提示集中度风险",
+      "contribution_alert": "某对象占整体损失超过 30% 判 P0",
+      "min_object_value_share": "规模占比低于 0.5% 的小对象不参与问题清单（避免噪声）"
+    }
+  },
+  "derived": {
+    "CPA":  { "num": "消耗", "den": "订单", "unit": "money", "direction": "lower_better",
+              "formula": "消耗 ÷ 订单", "note": "单均获客成本，越低越好" },
+    "ROI":  { "num": "成交金额", "den": "消耗", "unit": "ratio", "direction": "higher_better",
+              "formula": "成交金额 ÷ 消耗", "note": "投产比，越高越好" },
+    "CPM":  { "num": "消耗", "den": "曝光", "unit": "money", "direction": "lower_better",
+              "formula": "消耗 ÷ 曝光 × 1000", "mult": 1000, "note": "千次曝光成本" },
+    "CTR":  { "num": "点击", "den": "曝光", "unit": "rate", "direction": "higher_better",
+              "formula": "点击 ÷ 曝光", "note": "点击率" },
+    "CVR":  { "num": "订单", "den": "点击", "unit": "rate", "direction": "higher_better",
+              "formula": "订单 ÷ 点击", "note": "转化率" },
+    "CPC":  { "num": "消耗", "den": "点击", "unit": "money", "direction": "lower_better",
+              "formula": "消耗 ÷ 点击", "note": "单次点击成本" },
+    "客单价": { "num": "成交金额", "den": "订单", "unit": "money", "direction": "higher_better",
+              "formula": "成交金额 ÷ 订单", "note": "单均成交额" }
+  },
+  "factors": {
+    "CPA": [
+      { "name": "CPM", "num": "消耗", "den": "曝光", "mult": 1000, "sign": 1 },
+      { "name": "CTR", "num": "点击", "den": "曝光", "mult": 1, "sign": -1 },
+      { "name": "CVR", "num": "订单", "den": "点击", "mult": 1, "sign": -1 }
+    ],
+    "ROI": [
+      { "name": "客单价", "num": "成交金额", "den": "订单", "mult": 1, "sign": 1 },
+      { "name": "CVR", "num": "订单", "den": "点击", "mult": 1, "sign": 1 },
+      { "name": "CPC", "num": "消耗", "den": "点击", "mult": 1, "sign": -1 }
+    ]
+  },
+  "direction_words": {
+    "_说明": "指标名里出现这些词就按这个方向判好坏；判不出来走 either（两边异常都报）",
+    "lower_better": ["消耗", "成本", "花费", "cpa", "cpm", "cpc", "退款", "差异", "差额", "损耗", "费用率"],
+    "higher_better": ["成交", "收入", "gmv", "订单", "销量", "流量", "曝光", "点击", "转化", "余额", "回款", "客单价"]
+  },
+  "actions": {
+    "CPA": [
+      "把超额成本最大的 1-2 个账户的日预算冻结或降到基期水平，先止血再看因子",
+      "CVR 是主因时：查落地页/表单/客服响应，别急着改出价",
+      "CTR 是主因时：换素材与定向，先跑小预算验证点击率回到基期再放量"
+    ],
+    "ROI": [
+      "ROI 下滑先看客单价与 CVR：客单价跌是货品/优惠问题，CVR 跌是链路问题",
+      "CPC 涨而 CVR 不动：先压出价与人群包，不要停投"
+    ]
+  }
+}

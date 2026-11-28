@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>演示·供应商交期 逾期天数 诊断</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#eef2f7}
+body{font-family:-apple-system,BlinkMacSystemFont,"Microsoft YaHei","PingFang SC",sans-serif;color:#1b2430;line-height:1.68;font-size:14px;-webkit-font-smoothing:antialiased}
+.md-wrap{max-width:1180px;margin:0 auto;padding:28px 22px 72px}
+.md-hero{background:linear-gradient(135deg,#0d2137 0%,#17405f 55%,#1d5a6b 100%);color:#fff;border-radius:16px;padding:28px 30px;box-shadow:0 10px 30px rgba(13,33,55,.18)}
+.md-hero h1{font-size:23px;font-weight:700;letter-spacing:.3px}
+.md-hero .sub{margin-top:9px;font-size:13px;color:#b3cbdc;line-height:1.95}
+.md-hero .sub b{color:#d8ecf5;font-weight:600}
+.md-hero .oneline{margin-top:16px;background:rgba(255,255,255,.09);border-left:3px solid #43c6d8;border-radius:0 8px 8px 0;padding:12px 15px;font-size:13.5px;color:#eaf6fa}
+.md-sec{margin-top:26px}
+.md-sec>h2{font-size:16px;font-weight:700;color:#0d2137;display:flex;align-items:center;gap:9px;margin-bottom:12px}
+.md-sec>h2 .idx{display:inline-flex;width:22px;height:22px;border-radius:6px;background:#1d5a6b;color:#fff;font-size:12px;align-items:center;justify-content:center;font-weight:700}
+.md-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.md-kpi{background:#fff;border:1px solid #e2e8f0;border-radius:13px;padding:15px 17px;box-shadow:0 2px 8px rgba(20,40,60,.05)}
+.md-kpi .lbl{font-size:11.5px;color:#6b7c8f;letter-spacing:.3px}
+.md-kpi .val{font-size:25px;font-weight:700;color:#0d2137;margin-top:3px;font-variant-numeric:tabular-nums}
+.md-kpi .val.bad{color:#c0392b}.md-kpi .val.good{color:#1e8449}
+.md-kpi .dl{font-size:11.5px;margin-top:3px;color:#8896a6}
+.md-kpi .dl.bad{color:#c0392b}.md-kpi .dl.good{color:#1e8449}
+.md-card{background:#fff;border:1px solid #e2e8f0;border-radius:13px;padding:16px 18px;box-shadow:0 2px 8px rgba(20,40,60,.05)}
+.md-card+.md-card{margin-top:12px}
+.md-card h3{font-size:13.5px;font-weight:700;color:#17405f;margin-bottom:10px}
+.md-tbl{width:100%;border-collapse:collapse;table-layout:fixed;font-size:13px}
+.md-tbl th{background:#f3f6fa;color:#4a5f75;font-weight:600;text-align:left;padding:9px 11px;font-size:12.5px;word-break:break-word}
+.md-tbl td{padding:9px 11px;border-top:1px solid #eef1f6;vertical-align:top;word-break:break-word;overflow-wrap:anywhere}
+.md-tbl tr:hover td{background:#fafcfe}
+.md-tbl .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.md-tbl .bad{color:#c0392b;font-weight:600}
+.md-tbl .good{color:#1e8449;font-weight:600}
+.md-bar{height:7px;border-radius:4px;background:#e8eef4;overflow:hidden;min-width:40px}
+.md-bar>i{display:block;height:100%;background:linear-gradient(90deg,#2b7fa8,#43c6d8)}
+.md-bar>i.warn{background:linear-gradient(90deg,#c0662b,#e8a43c)}
+.md-tag{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:9px;font-size:10.5px;background:#e8f4fb;color:#1d6c8a;vertical-align:1px}
+.md-tag.gray{background:#eef1f5;color:#78889b}
+.tag-b,.tag-w,.tag-g{display:inline-block;padding:1px 7px;border-radius:9px;font-size:11px;white-space:nowrap}
+.tag-b{background:#e7f5ee;color:#1b7a4b}
+.tag-w{background:#fff4e0;color:#9a6a12}
+.tag-g{background:#eef1f6;color:#6b7785}
+.md-trend{display:flex;align-items:flex-end;gap:6px;height:168px;padding:6px 2px 0}
+.md-trend .col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:4px}
+.md-trend .col i{display:block;width:100%;max-width:44px;background:linear-gradient(180deg,#43c6d8,#2b7fa8);border-radius:4px 4px 0 0;min-height:2px}
+.md-trend .col i.hot{background:linear-gradient(180deg,#e8a43c,#c0662b)}
+.md-trend .col b{font-size:10.5px;color:#6b7c8f;font-weight:500}
+.md-trend .col .tv{font-size:10.5px;color:#41566b;font-variant-numeric:tabular-nums;white-space:nowrap}
+.md-prob{border-left:4px solid #c0392b;background:#fff;border-radius:0 11px 11px 0;padding:12px 15px;margin-bottom:9px;border-top:1px solid #eef1f6;border-right:1px solid #eef1f6;border-bottom:1px solid #eef1f6}
+.md-prob.p1{border-left-color:#c0662b}
+.md-prob.p2{border-left-color:#8a949e}
+.md-prob .ph{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.md-prob .lv{font-size:10.5px;font-weight:700;color:#fff;background:#c0392b;border-radius:5px;padding:1px 7px}
+.md-prob.p1 .lv{background:#c0662b}.md-prob.p2 .lv{background:#8a949e}
+.md-prob .obj{font-size:12px;font-weight:700;color:#17405f}
+.md-prob .ti{font-size:13.5px;color:#16202b;font-weight:600;margin-top:4px}
+.md-prob ul{margin:7px 0 0 16px}
+.md-prob li{font-size:12.8px;color:#42566a;margin:3px 0;line-height:1.62}
+.md-act{display:grid;grid-template-columns:52px 1fr;gap:10px;background:#fff;border:1px solid #e2e8f0;border-radius:11px;padding:12px 14px;margin-bottom:9px}
+.md-act .lv{font-size:11px;font-weight:700;color:#0d2137;background:#e7f2f6;border-radius:6px;padding:3px 0;text-align:center;height:fit-content}
+.md-act .lv.p0{background:#fdecea;color:#c0392b}
+.md-act .lv.p1{background:#fdf0e6;color:#c0662b}
+.md-act .tx{font-size:13px;color:#1b2430}
+.md-act .bs{font-size:11.5px;color:#7c8b9b;margin-top:3px}
+.md-miss{background:#fffbe9;border:1px solid #f2e3b3;border-radius:11px;padding:13px 16px;font-size:12.5px;color:#6b5b1f}
+.md-miss li{margin:3px 0 3px 16px}
+.md-foot{text-align:center;font-size:11.5px;color:#95a3b3;margin-top:26px}
+.md-2col{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:860px){.md-2col{grid-template-columns:1fr}.md-hero{padding:22px 18px}}
+@media print{body{background:#fff}.md-hero{box-shadow:none}}
+</style></head><body>
+<div class="md-wrap">
+
+<div class="md-hero">
+  <h1>演示·供应商交期 逾期天数 诊断</h1>
+  <div class="sub">
+    指标 <b>逾期天数</b> · 诊断对象 <b>演示·供应商交期</b>（10 个）· 区间 <b>2026-01 ~ 2026-02 ~ 2026-03 ~ 2026-04 ~ 2026-05 ~ 2026-06</b><br>
+    数据源 <b>演示·供应商交期</b> · 证据锚点 <b>未填（建议写清后台/页面/取数时间）</b> · 生成 2026-11-28 16:13 · 恶化阈值 30%
+  </div>
+  <div class="oneline">演示·供应商交期：逾期天数 75，首期(2026-01) 70，对比 +7.6%；主因在 H（+48.5%，超额成本 3，占整体超额成本 56.7%）</div>
+</div>
+
+<div class="md-sec"><h2><span class="idx">1</span>金字塔导读</h2>
+<div class="md-card" style="padding:14px 16px 6px">
+<div style="font-size:13px;color:#3b4a57;margin-bottom:10px">结论先行：一句话答案 + 六层论点，每层一句带数字。想深看哪层，往下翻对应章节。</div>
+<table class="md-tbl"><thead><tr><th>层级</th><th>这层看什么</th><th>论点</th></tr></thead>
+<tbody><tr><td style="width:9%"><b>总量</b></td><td style="width:20%;color:#6b7c8f;font-size:12px">指标本期多少、较基期变化</td><td>逾期天数 75，较首期(2026-01) 70，+7.6%</td></tr><tr><td style="width:9%"><b>结构</b></td><td style="width:20%;color:#6b7c8f;font-size:12px">谁占大头、谁异常、集中度</td><td>共 10 个对象：前3个对象占 37.2%；3 个对象超额（最高 H 3，占全部超额 56.7%）</td></tr><tr><td style="width:9%"><b>趋势</b></td><td style="width:20%;color:#6b7c8f;font-size:12px">按期走势、峰谷、恶化期</td><td>2026-01 → 2026-06：70 → 75，最新一期环比 +0.3%；最高 2026-06、最低 2026-02</td></tr><tr><td style="width:9%"><b>降噪</b></td><td style="width:20%;color:#6b7c8f;font-size:12px">哪些字段有效、哪些不看、为什么</td><td>5 个字段筛出 1 个有效（逾期天数），4 个仅参考；列名保持原样</td></tr><tr><td style="width:9%"><b>问题</b></td><td style="width:20%;color:#6b7c8f;font-size:12px">P0/P1 清单，每条带数字</td><td>2 条问题：P0 2 条、其余 0 条，超额合计 5，先处理 P0 可覆盖大部分</td></tr><tr><td style="width:9%"><b>动作</b></td><td style="width:20%;color:#6b7c8f;font-size:12px">按影响排序，先动谁</td><td>2 个动作按影响排序，先动「H」：先动 H：逾期天数 +48.5%（首期(2026-01) 7），超额成本 3，占…</td></tr></tbody></table></div></div>
+
+<div class="md-sec"><h2><span class="idx">2</span>总数据</h2>
+<div class="md-kpis"><div class="md-kpi"><div class="lbl">逾期天数</div>
+<div class="val bad">75</div>
+<div class="dl bad">首期(2026-01) 70 · +7.6%</div></div></div></div>
+
+<div class="md-sec"><h2><span class="idx">3</span>字段聚焦（降噪）</h2>
+<div class="md-card" style="padding:14px 16px 6px">
+<div style="font-size:13px;color:#3b4a57;margin-bottom:10px">数据里有 <b>5</b> 个数值字段。按「逾期天数」筛出 <b>1</b> 个真正有用的，排除 <b>0</b> 个无关或重复的，避免噪声带偏结论。列名一律保持原样，不做改名。</div>
+<table class="md-tbl"><thead><tr><th style="width:20%">字段（原名）</th><th style="width:9%" class="num">覆盖</th><th style="width:9%" class="num">与指标相关 r</th><th style="width:9%" class="num">区分对象 eta²</th><th style="width:9%">判定</th><th>依据</th></tr></thead>
+<tbody><tr><td>逾期天数</td><td class="num">100%</td><td class="num">+1.00</td><td class="num">0.82</td><td><span class="tag-b">目标</span></td><td style="font-size:12px;color:#57646f">这是你要看的指标本身</td></tr><tr><td>评分</td><td class="num">100%</td><td class="num">+0.14</td><td class="num">0.26</td><td><span class="tag-w">仅参考</span></td><td style="font-size:12px;color:#57646f">数值上看有点关系（r=0.135，eta²=0.261），但打乱后同样常见 → 只作参考，不下结论</td></tr><tr><td>不良率</td><td class="num">100%</td><td class="num">+0.10</td><td class="num">0.25</td><td><span class="tag-w">仅参考</span></td><td style="font-size:12px;color:#57646f">数值上看有点关系（r=0.1，eta²=0.251），但打乱后同样常见 → 只作参考，不下结论</td></tr><tr><td>订单数</td><td class="num">100%</td><td class="num">-0.08</td><td class="num">0.15</td><td><span class="tag-w">仅参考</span></td><td style="font-size:12px;color:#57646f">数值上看有点关系（r=-0.079，eta²=0.152），但打乱后同样常见 → 只作参考，不下结论</td></tr><tr><td>运输里程</td><td class="num">100%</td><td class="num">-0.02</td><td class="num">0.20</td><td><span class="tag-w">仅参考</span></td><td style="font-size:12px;color:#57646f">数值上看有点关系（r=-0.02，eta²=0.204），但打乱后同样常见 → 只作参考，不下结论</td></tr></tbody></table>
+<div style="font-size:11.5px;color:#7c8b9b;padding:8px 0 10px">r = 与目标指标的相关系数（-1~+1）；eta² = 该字段在多大程度上能区分对象（0~1）。判定用置换检验：把数据打乱 200 次，真实关系要明显强过打乱结果才算有效信号，否则视为噪声。</div>
+</div></div>
+
+<div class="md-sec"><h2><span class="idx">4</span>分数据 · 按对象</h2>
+<div class="md-card"><table class="md-tbl">
+<thead><tr><th style="width:22%">对象</th><th style="width:11%" class="num">逾期天数</th><th style="width:11%" class="num">首期(2026-01)</th>
+<th style="width:11%" class="num">对比</th><th style="width:9%" class="num">占整体</th><th style="width:12%" class="num">超额成本</th><th style="width:9%" class="num">占比</th><th>量级</th></tr></thead>
+<tbody><tr><td>H</td>
+<td class="num">10</td>
+<td class="num">7</td>
+<td class="num bad">+48.5%</td>
+<td class="num">13.4%</td>
+<td class="num bad">2.8</td>
+<td class="num">56.7%</td>
+<td><div class="md-bar"><i class="warn" style="width:100%"></i></div></td></tr><tr><td>C</td>
+<td class="num">8</td>
+<td class="num">6</td>
+<td class="num bad">+41.7%</td>
+<td class="num">11.3%</td>
+<td class="num bad">2.0</td>
+<td class="num">41.6%</td>
+<td><div class="md-bar"><i class="warn" style="width:73%"></i></div></td></tr><tr><td>I</td>
+<td class="num">6</td>
+<td class="num">6</td>
+<td class="num bad">+9.1%</td>
+<td class="num">8.0%</td>
+<td class="num bad">0.1</td>
+<td class="num">1.7%</td>
+<td><div class="md-bar"><i class="warn" style="width:3%"></i></div></td></tr><tr><td>J</td>
+<td class="num">9</td>
+<td class="num">9</td>
+<td class="num flat">+0.0%</td>
+<td class="num">12.4%</td>
+<td class="num flat">-0.7</td>
+<td class="num">-14.4%</td>
+<td><div class="md-bar"><i class="" style="width:12%"></i></div></td></tr><tr><td>E</td>
+<td class="num">8</td>
+<td class="num">9</td>
+<td class="num good">-3.4%</td>
+<td class="num">11.3%</td>
+<td class="num good">-1.0</td>
+<td class="num">-19.7%</td>
+<td><div class="md-bar"><i class="" style="width:11%"></i></div></td></tr><tr><td>A</td>
+<td class="num">8</td>
+<td class="num">8</td>
+<td class="num flat">+1.3%</td>
+<td class="num">10.7%</td>
+<td class="num flat">-0.5</td>
+<td class="num">-10.2%</td>
+<td><div class="md-bar"><i class="" style="width:11%"></i></div></td></tr><tr><td>B</td>
+<td class="num">7</td>
+<td class="num">8</td>
+<td class="num good">-8.6%</td>
+<td class="num">9.9%</td>
+<td class="num good">-1.3</td>
+<td class="num">-26.8%</td>
+<td><div class="md-bar"><i class="" style="width:10%"></i></div></td></tr><tr><td>G</td>
+<td class="num">6</td>
+<td class="num">6</td>
+<td class="num bad">+3.3%</td>
+<td class="num">8.3%</td>
+<td class="num bad">-0.3</td>
+<td class="num">-5.2%</td>
+<td><div class="md-bar"><i class="warn" style="width:8%"></i></div></td></tr><tr><td>F</td>
+<td class="num">6</td>
+<td class="num">6</td>
+<td class="num flat">-1.7%</td>
+<td class="num">7.7%</td>
+<td class="num flat">-0.5</td>
+<td class="num">-11.2%</td>
+<td><div class="md-bar"><i class="" style="width:8%"></i></div></td></tr><tr><td>D</td>
+<td class="num">5</td>
+<td class="num">6</td>
+<td class="num good">-3.6%</td>
+<td class="num">7.1%</td>
+<td class="num good">-0.6</td>
+<td class="num">-12.6%</td>
+<td><div class="md-bar"><i class="" style="width:7%"></i></div></td></tr></tbody></table></div></div>
+
+<div class="md-sec"><h2><span class="idx">5</span>分数据 · 趋势</h2><div class="md-card"><div class="md-trend"><div class="col"><span class="tv">70</span><i class="" style="height:32px" title="2026-01 70"></i><b>26-01</b></div><div class="col"><span class="tv">69</span><i class="" style="height:18px" title="2026-02 69"></i><b>26-02</b></div><div class="col"><span class="tv">70</span><i class="" style="height:36px" title="2026-03 70"></i><b>26-03</b></div><div class="col"><span class="tv">70</span><i class="" style="height:37px" title="2026-04 70"></i><b>26-04</b></div><div class="col"><span class="tv">75</span><i class="" style="height:94px" title="2026-05 75"></i><b>26-05</b></div><div class="col"><span class="tv">75</span><i class="" style="height:96px" title="2026-06 75"></i><b>26-06</b></div></div><div style="font-size:11.5px;color:#7c8b9b;margin-top:8px">柱顶数字为该期值；柱高按「本期最低→最高」等比拉伸，便于看形状，不要用柱高做绝对比较。橙色柱 = 该期比基期恶化 30% 以上。</div></div></div>
+
+
+
+<div class="md-sec"><h2><span class="idx">6</span>比对问题</h2><div class="md-prob p0"><div class="ph"><span class="lv">P0</span><span class="obj">H</span></div>
+<div class="ti">逾期天数 +48.5%，超额成本排第 1</div><ul><li>逾期天数 10（首期(2026-01) 7），对比 +48.5%</li><li>占整体 13.4%</li><li>超额成本 3（按整体 首期(2026-01) 水平折算，已剔除大盘影响，自身较基期 3.3 元），占整体超额成本 56.7%</li></ul></div><div class="md-prob p0"><div class="ph"><span class="lv">P0</span><span class="obj">C</span></div>
+<div class="ti">逾期天数 +41.7%，超额成本排第 2</div><ul><li>逾期天数 8（首期(2026-01) 6），对比 +41.7%</li><li>占整体 11.3%</li><li>超额成本 2（按整体 首期(2026-01) 水平折算，已剔除大盘影响，自身较基期 2.5 元），占整体超额成本 41.6%</li></ul></div></div>
+
+<div class="md-sec"><h2><span class="idx">7</span>解决方法</h2><div class="md-act"><div class="lv p0">P0</div><div><div class="tx">先动 H：逾期天数 +48.5%（首期(2026-01) 7），超额成本 3，占整体超额成本 56.7%；压回 首期(2026-01) 水平即可消除这 3</div>
+<div class="bs">依据：占整体 13.4%；首期(2026-01) 逾期天数 7</div></div></div><div class="md-act"><div class="lv p0">P0</div><div><div class="tx">先动 C：逾期天数 +41.7%（首期(2026-01) 6），超额成本 2，占整体超额成本 41.6%；压回 首期(2026-01) 水平即可消除这 2</div>
+<div class="bs">依据：占整体 11.3%；首期(2026-01) 逾期天数 6</div></div></div></div>
+
+
+
+<div class="md-sec"><h2><span class="idx">!</span>口径声明（每个数怎么算的）</h2>
+<div class="md-card"><ul style="margin:4px 0 4px 18px"><li style="font-size:12.5px;color:#42566a;margin:4px 0">主指标由使用者指定：逾期天数</li><li style="font-size:12.5px;color:#42566a;margin:4px 0">对比口径：首期(2026-01)（报告用「对比」一词，不是固定同比/环比）</li><li style="font-size:12.5px;color:#42566a;margin:4px 0">超额口径：按整体基期水平折算该对象应有值，再与实际值相减；已剔除大盘涨跌影响</li><li style="font-size:12.5px;color:#42566a;margin:4px 0">降噪口径：r=与主指标相关系数，eta²=区分对象能力；置换检验打乱 200 次，真实关系强过打乱结果才算有效信号</li><li style="font-size:12.5px;color:#42566a;margin:4px 0">缺数不补：没有的数写「缺」或「—」，不补 0、不反推</li><li style="font-size:12.5px;color:#42566a;margin:4px 0">列名不改：字段全程用原始列名，不合并、不同义归并</li></ul></div></div>
+
+<div class="md-foot">auto-fupan 自动复盘 · 单文件离线报告 · 数据只来自上方标注的数据源，未做任何估算或补值 · 结论供参考，口径以业务方为准</div>
+</div></body></html>

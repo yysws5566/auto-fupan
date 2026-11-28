@@ -1,0 +1,24 @@
+name: demo-e2e
+on:
+  push:
+  pull_request:
+
+jobs:
+  ubuntu-e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.9'
+      - name: 跑 demo 管线（零依赖，xlsx+html 两载体）
+        run: |
+          python scripts/run.py demo/shop-flow.xlsx --formats xlsx,html --out /tmp/af.xlsx
+          test -f /tmp/af.xlsx && test -f /tmp/af.html
+          python scripts/run.py demo/supplier-leadtime.xlsx --formats xlsx --out /tmp/sf.xlsx
+          test -f /tmp/sf.xlsx
+      - name: 产物非空校验
+        run: |
+          wc -c /tmp/af.xlsx /tmp/af.html /tmp/sf.xlsx
+          [ "$(wc -c < /tmp/af.xlsx)" -gt 3000 ]
+          [ "$(wc -c < /tmp/af.html)" -gt 8000 ]
