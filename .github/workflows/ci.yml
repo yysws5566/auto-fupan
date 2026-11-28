@@ -10,7 +10,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.9'
+          python-version: '3.11'
       - name: 跑 demo 管线（零依赖，xlsx+html 两载体）
         run: |
           python scripts/run.py demo/shop-flow.xlsx --formats xlsx,html --out /tmp/af.xlsx
