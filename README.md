@@ -6,13 +6,13 @@
 [![tests](https://github.com/yysws5566/auto-fupan/actions/workflows/ci.yml/badge.svg)](https://github.com/yysws5566/auto-fupan/actions/workflows/ci.yml)
 
 <p align="center">
-  <img src="docs/banner.png" alt="auto-fupan · 丢一张杂乱数据表，出一份结论先行的复盘" width="100%">
+  <a href="https://github.com/yysws5566/auto-fupan/raw/main/docs/demo.mp4"><img src="docs/banner.png" alt="auto-fupan · 丢一张杂乱数据表，出一份结论先行的复盘" width="100%"></a>
 </p>
 
 <p align="center">
-  <video src="https://github.com/yysws5566/auto-fupan/raw/main/docs/demo.mp4" controls muted playsinline width="100%"></video>
+  <a href="https://github.com/yysws5566/auto-fupan/raw/main/docs/demo.mp4"><b>▶ 点击播放演示视频</b></a>
   <br>
-  <sub>用仓库自带的 demo 数据真跑录制，带配音 · <a href="https://github.com/yysws5566/auto-fupan/blob/main/docs/demo.mp4">视频打不开就点这里</a></sub>
+  <sub>用仓库自带的 demo 数据真跑录制，带配音</sub>
 </p>
 
 > 给一份杂乱的数据表，出一套「**结论先行、层层有数**」的复盘：一句话结论 → 六层论点 → 数据明细，默认表格（xlsx），可选 HTML / 长图 / Word / PPT。
