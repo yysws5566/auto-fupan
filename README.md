@@ -12,7 +12,7 @@
 <p align="center">
   <video src="https://github.com/yysws5566/auto-fupan/raw/main/docs/demo.mp4" controls muted playsinline width="100%"></video>
   <br>
-  <sub>用仓库自带的 demo 数据真跑录制，30 秒 · <a href="https://github.com/yysws5566/auto-fupan/blob/main/docs/demo.mp4">视频打不开就点这里</a></sub>
+  <sub>用仓库自带的 demo 数据真跑录制，带配音 · <a href="https://github.com/yysws5566/auto-fupan/blob/main/docs/demo.mp4">视频打不开就点这里</a></sub>
 </p>
 
 > 给一份杂乱的数据表，出一套「**结论先行、层层有数**」的复盘：一句话结论 → 六层论点 → 数据明细，默认表格（xlsx），可选 HTML / 长图 / Word / PPT。
